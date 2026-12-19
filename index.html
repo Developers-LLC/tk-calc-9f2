@@ -55,7 +55,7 @@ section.wide{grid-column:1/-1}
 @media(min-width:960px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .col{display:grid;gap:16px;align-content:start}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 32px;font-size:13px;color:var(--mute)}
-footer a{color:var(--blueink)}
+.head a,footer a{color:var(--blueink)}
 </style>
 </head>
 <body>
@@ -66,7 +66,7 @@ footer a{color:var(--blueink)}
 
 <main>
 <section aria-labelledby="p-h">
-<div class="head"><h2 id="p-h">For the plumber</h2><p>Show this on the sales call.</p></div>
+<div class="head"><h2 id="p-h">For the plumber</h2><p><a href="https://cashinblue-llc.github.io/missed-call-calculator/">Use the customer calculator</a> on sales calls.</p></div>
 <div class="body">
 <div class="fields">
 <label>Missed calls per week<input id="missed" type="number" inputmode="decimal" min="0" step="1" value="5"></label>
