@@ -1,1 +1,247 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Plumber calculator</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#0b0d14}header{background:#1240e0;color:#fff;padding:20px 16px}header div,main{max-width:1200px;margin:0 auto}h1{margin:0 0 6px;font-size:36px}main{padding:16px;display:grid;gap:16px}@media(min-width:900px){main{grid-template-columns:1fr 1fr}}section{border:1px solid #d5dcf3;border-radius:10px}.hd{background:#eef2ff;padding:12px 16px}h2{margin:0;font-size:22px}.hd p{margin:4px 0 0;color:#4a5068}.b{padding:16px;display:grid;gap:14px}.f{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}label{display:grid;gap:4px;font-size:14px;font-weight:500}small{color:#4a5068;font-weight:400}input,select{font:16px system-ui;border:1px solid #d5dcf3;border-radius:8px;padding:9px;width:100%}.ck{display:flex;gap:8px;align-items:center}.ck input{width:20px}.t{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.t>div{background:#eef2ff;border-radius:8px;padding:10px}.t span{display:block;font-size:13px;color:#4a5068}.g{font-size:26px;font-weight:600}.t .l{background:#1240e0;color:#fff}.t .l span{color:#dfe6ff}.pos{color:#0b7a3b}.neg{color:#b42318}.l .pos,.l .neg{color:#fff}.w{border:1px solid #b42318;color:#b42318;border-radius:8px;padding:8px 12px;margin:0}.bar{display:grid;grid-template-columns:7em 1fr 6em;gap:8px;align-items:center;font-size:14px;margin:6px 0}.tr{background:#eef2ff;border-radius:6px;height:24px}.fi{height:100%;background:#1240e0;border-radius:6px}.off{background:#d5dcf3}.bar b{text-align:end}em{font-style:normal;font-size:12px;color:#4a5068;display:block}</style></head><body><header><div><h1>Plumber calculator</h1></div></header><main><section><div class="hd"><h2>For the plumber</h2><p>Show this on the sales call.</p></div><div class="b"><div class="f"><label>Missed calls per week<input id="missed" type="number" min="0" value="5"></label><label>Missed calls that become jobs<small>Percent</small><input id="conv" type="number" min="0" max="100" value="30"></label><label>Average job value<small>Dollars</small><input id="job" type="number" min="0" step="10" value="300"></label><label>Your monthly fee to them<small>Dollars</small><input id="fee" type="number" min="0" step="5" value="150"></label></div><div class="t"><div class="l"><span>Revenue saved per month</span><div class="g" id="o-rev"></div></div><div><span>Left after your fee</span><div class="g" id="o-net"></div></div><div><span>Jobs that pay the fee</span><div class="g" id="o-cover"></div></div><div><span>Jobs saved per month</span><div class="g" id="o-jobs"></div></div></div></div></section><section><div class="hd"><h2>For you</h2><p>Your monthly profit on the GoHighLevel plan you pick.</p></div><div class="b"><div class="f"><label>GoHighLevel plan<select id="plan"><option value="starter">Starter, $97 a month</option><option value="unlimited">Unlimited, $297 a month</option><option value="founder">Founder, $497 a month</option><option value="custom">Custom price</option></select></label><label>Plan cost per month<small>Dollars</small><input id="cost" type="number" min="0" value="97"></label><label>Sub-accounts included<small>Blank for unlimited</small><input id="limit" type="number" min="0" value="3"></label><label>Plumber clients<input id="clients" type="number" min="0" value="2"></label><label>Price per client<small>Dollars a month</small><input id="price" type="number" min="0" step="5" value="150"></label></div><label class="ck"><input id="demo" type="checkbox" checked>Keep one sub-account for my own demo</label><div class="t"><div class="l"><span>Your profit per month</span><div class="g" id="o-profit"></div></div><div><span>Clients to break even</span><div class="g" id="o-be"></div></div><div><span>Profit per client</span><div class="g" id="o-per"></div></div><div><span>Texting and calls, all clients</span><div class="g" id="o-use"></div></div></div><p class="w" id="o-warn" hidden></p><div><b>Each plan at this many clients</b><div id="cmp"></div></div><input id="texts" type="hidden" value="150"><input id="mins" type="hidden" value="300"><input id="nums" type="hidden" value="1"></div></section></main><script>{const P={starter:{name:"Starter",cost:97,limit:3},unlimited:{name:"Unlimited",cost:297,limit:null},founder:{name:"Founder",cost:497,limit:null}};const TX=.00747+.0045,MN=.01165+.0166,NU=1.15,WK=52/12,$=i=>document.getElementById(i),n=i=>{const v=parseFloat($(i).value);return isFinite(v)&&v>0?v:0};const m=v=>(v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:Math.abs(v)<100&&v%1?2:0}),s=(e,v)=>{e.textContent=m(v);e.className="g "+(v<0?"neg":"pos")};const use=()=>n("texts")*TX+n("mins")*MN+n("nums")*NU,lv=()=>{const t=$("limit").value.trim();if(t==="")return null;const v=parseInt(t,10);return isFinite(v)&&v>=0?v:null},pf=(c,k,p,u)=>k*p-c-k*u;function draw(){const mi=n("missed")*WK,jo=mi*Math.min(n("conv"),100)/100,rv=jo*n("job"),fe=n("fee");$("o-rev").textContent=m(rv);s($("o-net"),rv-fe);const cv=n("job")?fe/n("job"):0;$("o-cover").textContent=cv?(cv<1?"Less than 1":(Math.round(cv*10)/10)+""):"–";$("o-jobs").textContent=(Math.round(jo*10)/10)+"";const k=Math.floor(n("clients")),p=n("price"),c=n("cost"),u=use(),l=lv(),d=$("demo").checked;s($("o-profit"),pf(c,k,p,u));const pe=p-u;s($("o-per"),pe);$("o-be").textContent=pe>0?Math.ceil(c/pe)+"":"Never";$("o-use").textContent=m(k*u);const nd=k+(d?1:0),w=$("o-warn");if(l!==null&&nd>l){w.hidden=false;w.textContent=`You need ${nd} sub-accounts${d?" (including your demo)":""}, and this plan includes ${l}. Move to Unlimited at $297 a month.`}else w.hidden=true;const r=Object.entries(P).map(([key,q])=>({key,name:q.name,fits:q.limit===null||nd<=q.limit,profit:pf(q.cost,k,p,u),limit:q.limit})),mx=Math.max(1,...r.map(x=>Math.abs(x.profit))),best=r.filter(x=>x.fits).sort((a,b)=>b.profit-a.profit)[0];$("cmp").innerHTML=r.map(x=>`<div class="bar"><span>${x.name}<em>${x.limit===null?"No limit":x.limit+" sub-accounts"}</em></span><div class="tr"><div class="fi${x.fits?"":" off"}" style="width:${Math.max(2,Math.abs(x.profit)/mx*100)}%"></div></div><b class="${x.profit<0?"neg":"pos"}">${x.fits?m(x.profit):"Too small"}${best&&best.key===x.key?"<em>Best fit</em>":""}</b></div>`).join("")}$("plan").onchange=()=>{const q=P[$("plan").value];if(q){$("cost").value=q.cost;$("limit").value=q.limit===null?"":q.limit}draw()};["cost","limit"].forEach(id=>$(id).addEventListener("input",()=>{const q=P[$("plan").value];if(q&&(n("cost")!==q.cost||lv()!==q.limit))$("plan").value="custom"}));$("fee").addEventListener("input",()=>{$("price").value=$("fee").value});$("price").addEventListener("input",()=>{$("fee").value=$("price").value});document.addEventListener("input",draw);document.addEventListener("change",draw);draw()}</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Plumber calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#eef1fb);--mute:light-dark(#4a5068,#a6adc6);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf3,#26304d);--blue:#1240e0;--blueink:light-dark(#1240e0,#7d9bff);--good:light-dark(#0b7a3b,#5fd28f);--bad:light-dark(#b42318,#ff8a80);--field:light-dark(#ffffff,#0f1426)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Space Grotesk",Inter,sans-serif}
+header{background:var(--blue);color:#fff;padding:22px 16px 20px}
+header div,main{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 6px;font-weight:600}
+header p{margin:0;max-width:62ch;color:#dfe6ff}
+main{padding:20px 16px 40px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+section{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.head{background:var(--zone);padding:14px 16px;border-bottom:1px solid var(--line)}
+h2{font-size:24px;line-height:1.1;margin:0}
+.head p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.body{padding:16px;display:grid;gap:16px}
+.fields{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+label small{color:var(--mute);font-weight:400;font-size:13px}
+input,select{font:16px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blueink);outline-offset:2px}
+.check{display:flex;align-items:center;gap:10px;font-weight:400}
+.check input{width:22px;min-height:22px;height:22px;flex:none}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.tile{background:var(--zone);border-radius:8px;padding:12px}
+.tile span{display:block;font-size:13px;color:var(--mute)}
+.big{font-size:30px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile.lead{background:var(--blue);color:#fff}.tile.lead span{color:#dfe6ff}
+.pos{color:var(--good)}.neg{color:var(--bad)}.tile.lead .pos,.tile.lead .neg{color:#fff}
+.say{border-left:4px solid var(--blue);padding:8px 12px;background:var(--zone);border-radius:0 8px 8px 0;margin:0}
+.warn{border:1px solid var(--bad);color:var(--bad);border-radius:8px;padding:10px 12px;margin:0;font-weight:500}
+.warn[hidden]{display:none}
+h3{font-size:17px;margin:0 0 8px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;align-items:center;gap:8px;font-size:14px}
+.track{background:var(--zone);border-radius:6px;height:26px;position:relative;overflow:hidden}
+.fill{height:100%;background:var(--blue);border-radius:6px}
+.fill.off{background:var(--line)}
+.bar b{text-align:end;font-variant-numeric:tabular-nums}
+.bar em{font-style:normal;font-size:12px;color:var(--mute);display:block}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.note{font-size:13px;color:var(--mute);margin:0}
+section.wide{grid-column:1/-1}
+.cols{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.col{display:grid;gap:16px;align-content:start}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 32px;font-size:13px;color:var(--mute)}
+footer a{color:var(--blueink)}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Plumber calculator</h1>
+<p>Missed-call text-back and the voice AI upsell for plumbers: what they earn the plumber, and what they earn you on GoHighLevel. For your use only. Change any number and everything updates.</p>
+</div></header>
+
+<main>
+<section aria-labelledby="p-h">
+<div class="head"><h2 id="p-h">For the plumber</h2><p>Show this on the sales call.</p></div>
+<div class="body">
+<div class="fields">
+<label>Missed calls per week<input id="missed" type="number" inputmode="decimal" min="0" step="1" value="5"></label>
+<label>Missed calls that become jobs when texted back<small>Percent</small><input id="conv" type="number" inputmode="decimal" min="0" max="100" step="1" value="30"></label>
+<label>Average job value<small>Dollars</small><input id="job" type="number" inputmode="decimal" min="0" step="10" value="300"></label>
+<label>Your monthly fee to them<small>Dollars</small><input id="fee" type="number" inputmode="decimal" min="0" step="5" value="150"></label>
+</div>
+<div class="tiles">
+<div class="tile lead"><span>Revenue saved per month</span><div class="big" id="o-rev"></div></div>
+<div class="tile"><span>Left after your fee</span><div class="big" id="o-net"></div></div>
+<div class="tile"><span>Jobs that pay the fee</span><div class="big" id="o-cover"></div></div>
+<div class="tile"><span>Jobs saved per month</span><div class="big" id="o-jobs"></div></div>
+</div>
+<p class="say" id="o-say"></p>
+<p class="note">A month here is 4.33 weeks. The share of missed calls that turn into jobs is your estimate: start low and let the plumber correct it.</p>
+</div>
+</section>
+
+<section aria-labelledby="a-h">
+<div class="head"><h2 id="a-h">For you</h2><p>Your monthly profit on the GoHighLevel plan you pick.</p></div>
+<div class="body">
+<div class="fields">
+<label>GoHighLevel plan<select id="plan">
+<option value="starter">Starter, $97 a month</option>
+<option value="unlimited">Unlimited, $297 a month</option>
+<option value="founder">Founder, $497 a month</option>
+<option value="custom">Custom price</option>
+</select></label>
+<label>Plan cost per month<small>Dollars</small><input id="cost" type="number" inputmode="decimal" min="0" step="1" value="97"></label>
+<label>Sub-accounts included<small>Leave blank for unlimited</small><input id="limit" type="number" inputmode="numeric" min="0" step="1" value="3"></label>
+<label>Plumber clients<input id="clients" type="number" inputmode="numeric" min="0" step="1" value="2"></label>
+<label>Price per client<small>Dollars a month, same as the fee</small><input id="price" type="number" inputmode="decimal" min="0" step="5" value="150"></label>
+</div>
+<label class="check"><input id="demo" type="checkbox" checked>Keep one sub-account for my own demo</label>
+
+<div class="tiles">
+<div class="tile lead"><span>Your profit per month</span><div class="big" id="o-profit"></div></div>
+<div class="tile"><span>Clients to break even</span><div class="big" id="o-be"></div></div>
+<div class="tile"><span>Profit per client</span><div class="big" id="o-per"></div></div>
+<div class="tile"><span>Texting and calls, all clients</span><div class="big" id="o-use"></div></div>
+</div>
+<p class="warn" id="o-warn" hidden></p>
+
+<div>
+<h3 id="cmp-h">Each plan at this many clients</h3>
+<div class="bars" id="cmp" aria-labelledby="cmp-h"></div>
+</div>
+
+<details>
+<summary>Texting and calling cost per client: <span id="o-usage1" style="margin-inline-start:6px"></span></summary>
+<div class="fields" style="margin-top:8px">
+<label>Texts per month<small>Sent and received</small><input id="texts" type="number" inputmode="numeric" min="0" step="10" value="150"></label>
+<label>Call minutes per month<small>Calls forwarded through the GoHighLevel number</small><input id="mins" type="number" inputmode="numeric" min="0" step="10" value="300"></label>
+<label>Phone numbers<input id="nums" type="number" inputmode="numeric" min="0" step="1" value="1"></label>
+</div>
+<p class="note" style="margin-top:10px">Rates from GoHighLevel's phone pricing guide (US): $0.00747 per text plus a carrier fee of about half a cent, $0.01165 a minute for the incoming call plus $0.0166 a minute to forward it to the plumber's phone, and $1.15 a month per number. Carrier registration fees for business texting (A2P 10DLC) are extra and not included.</p>
+</details>
+</div>
+</section>
+
+<section class="wide" aria-labelledby="v-h">
+<div class="head"><h2 id="v-h">Voice AI upsell</h2><p>Text-back only, compared with text-back plus an AI receptionist that answers the calls nobody texts back about.</p></div>
+<div class="body cols">
+<div class="col">
+<h3>What the plumber gains</h3>
+<div class="fields">
+<label>Missed callers who never reply to the text<small>Percent</small><input id="noreply" type="number" inputmode="decimal" min="0" max="100" step="5" value="50"></label>
+<label>Of those, callers the AI would book<small>Percent</small><input id="aibook" type="number" inputmode="decimal" min="0" max="100" step="5" value="30"></label>
+<label>Text-back plus voice AI price<small>Dollars a month. Suggested $297 to $397</small><input id="vprice" type="number" inputmode="decimal" min="0" step="10" value="297"></label>
+</div>
+<div class="tiles">
+<div class="tile lead"><span>Extra revenue per month</span><div class="big" id="v-rev"></div></div>
+<div class="tile"><span>Extra jobs per month</span><div class="big" id="v-jobs"></div></div>
+<div class="tile"><span>Extra they pay you</span><div class="big" id="v-step"></div></div>
+<div class="tile"><span>Left after the extra cost</span><div class="big" id="v-net"></div></div>
+</div>
+<div class="bars" id="v-pl"></div>
+<p class="say" id="v-say"></p>
+</div>
+<div class="col">
+<h3>What you earn</h3>
+<div class="fields">
+<label>GoHighLevel AI plan<select id="aiplan">
+<option value="unl">AI Employee Unlimited, $97 a month</option>
+<option value="grow">AI Employee Growth, $50 a month</option>
+<option value="ppu">Pay per use only</option>
+</select></label>
+<label>Plumbers who take the voice AI<input id="vclients" type="number" inputmode="numeric" min="0" step="1" value="2"></label>
+<label>AI call minutes per plumber<small>Per month</small><input id="aimins" type="number" inputmode="numeric" min="0" step="25" value="300"></label>
+<label>AI model charges<small>Estimate, dollars per minute</small><input id="llm" type="number" inputmode="decimal" min="0" step="0.005" value="0.01"></label>
+</div>
+<div class="tiles">
+<div class="tile lead"><span>Extra profit per plumber</span><div class="big" id="v-per"></div></div>
+<div class="tile"><span>Extra profit, all voice AI plumbers</span><div class="big" id="v-all"></div></div>
+<div class="tile"><span>AI cost per plumber</span><div class="big" id="v-cost"></div></div>
+<div class="tile"><span>Your total profit with voice AI</span><div class="big" id="v-total"></div></div>
+</div>
+<h3 id="v-cmp-h">AI plan cost per plumber at these minutes</h3>
+<div class="bars" id="v-cmp" aria-labelledby="v-cmp-h"></div>
+<p class="note">From GoHighLevel's AI pricing article: Growth is $50 a month with 100 AI minutes, then pay per use. Unlimited is $97 a month, subject to fair use. Pay per use is $0.045 a minute for the voice engine plus $0.015 for a basic voice, plus AI model charges (the estimate above). Every plan also pays phone charges of $0.01165 a minute for the incoming call. Transfers to the plumber's phone add forwarding minutes not counted here.</p>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<p>Plan prices and sub-account limits are from GoHighLevel's pricing page as of December 2026: Starter $97 with 3 sub-accounts, Unlimited $297 and Founder $497 with unlimited sub-accounts. Monthly billing; yearly billing is cheaper. Texting and calling costs are estimates and change with how busy each plumber is. The plumber figures are starting guesses, not data. Check current prices at <a href="https://www.gohighlevel.com/pricing">gohighlevel.com/pricing</a>.</p>
+</footer>
+
+<script>
+{
+const PLANS={starter:{name:"Starter",cost:97,limit:3},unlimited:{name:"Unlimited",cost:297,limit:null},founder:{name:"Founder",cost:497,limit:null}};
+const TEXT=0.00747+0.0045,MIN=0.01165+0.0166,NUM=1.15,WEEKS=52/12;
+const $=i=>document.getElementById(i);
+const n=i=>{const v=parseFloat($(i).value);return isFinite(v)&&v>0?v:0};
+const money=v=>(v<0?"−":"")+"$"+Math.abs(v).toLocaleString("en-US",{maximumFractionDigits:Math.abs(v)<10&&v%1?2:0});
+const sign=(el,v)=>{el.textContent=money(v);el.className="big "+(v<0?"neg":"pos")};
+const usage=()=>n("texts")*TEXT+n("mins")*MIN+n("nums")*NUM;
+const limitVal=()=>{const s=$("limit").value.trim();if(s==="")return null;const v=parseInt(s,10);return isFinite(v)&&v>=0?v:null};
+function profitFor(cost,clients,price,use){return clients*price-cost-clients*use}
+
+function draw(){
+const missed=n("missed")*WEEKS, jobs=missed*Math.min(n("conv"),100)/100, rev=jobs*n("job"), fee=n("fee");
+$("o-rev").textContent=money(rev);
+sign($("o-net"),rev-fee);
+const cover=n("job")?fee/n("job"):0;
+$("o-cover").textContent=cover?(cover<1?"Less than 1":(Math.round(cover*10)/10).toString()):"–";
+$("o-jobs").textContent=(Math.round(jobs*10)/10).toString();
+$("o-say").textContent=rev>0?`About ${Math.round(missed)} missed calls a month. If ${Math.round(jobs*10)/10} of them turn into jobs, that's ${money(rev)} back. The ${money(fee)} fee is covered by ${cover<=1?"a single job":Math.ceil(cover)+" jobs"}${fee?`, so every dollar spent brings back about ${money(rev/fee)}`:""}.`:"Enter the plumber's missed calls and job value to see what they're losing.";
+
+const clients=Math.floor(n("clients")), price=n("price"), cost=n("cost"), use=usage(), lim=limitVal(), demo=$("demo").checked;
+$("o-usage1").textContent=money(use)+" a month";
+sign($("o-profit"),profitFor(cost,clients,price,use));
+const per=price-use;
+sign($("o-per"),per);
+$("o-be").textContent=per>0?Math.ceil(cost/per).toString():"Never";
+$("o-use").textContent=money(clients*use);
+const need=clients+(demo?1:0), warn=$("o-warn");
+if(lim!==null&&need>lim){
+  warn.hidden=false;
+  warn.textContent=`You need ${need} sub-account${need==1?"":"s"}${demo?" (including your demo)":""}, and this plan includes ${lim}. Move to Unlimited at $297 a month for no limit.`;
+}else warn.hidden=true;
+
+const rows=Object.entries(PLANS).map(([k,p])=>{const fits=p.limit===null||need<=p.limit;return{k,name:p.name,fits,profit:profitFor(p.cost,clients,price,use),limit:p.limit}});
+const max=Math.max(1,...rows.map(r=>Math.abs(r.profit)));
+const best=rows.filter(r=>r.fits).sort((a,b)=>b.profit-a.profit)[0];
+$("cmp").innerHTML=rows.map(r=>`<div class="bar"><span>${r.name}<em>${r.limit===null?"No limit":r.limit+" sub-accounts"}</em></span><div class="track"><div class="fill${r.fits?"":" off"}" style="width:${Math.max(2,Math.abs(r.profit)/max*100)}%"></div></div><b class="${r.profit<0?"neg":"pos"}">${r.fits?money(r.profit):"Too small"}${best&&best.k===r.k?"<em>Best fit</em>":""}</b></div>`).join("");
+
+const vjobs=missed*Math.min(n("noreply"),100)/100*Math.min(n("aibook"),100)/100, vrev=vjobs*n("job"), step=n("vprice")-price;
+$("v-rev").textContent=money(vrev);
+$("v-jobs").textContent=(Math.round(vjobs*10)/10).toString();
+$("v-step").textContent=money(step);
+sign($("v-net"),vrev-step);
+const pmax=Math.max(1,rev+vrev);
+$("v-pl").innerHTML=[["Text-back only",rev,"Pays "+money(price)],["With voice AI",rev+vrev,"Pays "+money(n("vprice"))]].map(([l,v,s])=>`<div class="bar"><span>${l}<em>${s}</em></span><div class="track"><div class="fill" style="width:${Math.max(2,v/pmax*100)}%"></div></div><b>${money(v)}</b></div>`).join("");
+$("v-say").textContent=vrev>0?`About ${Math.round(vjobs*10)/10} more jobs a month from callers who would never text back, worth ${money(vrev)}. The upgrade costs them ${money(step)} more a month${step>0&&n("job")?`, so it pays for itself with ${Math.ceil(step/n("job"))} extra job${Math.ceil(step/n("job"))==1?"":"s"}`:""}.`:"Enter how many callers never reply to see what the voice AI adds.";
+const mins=n("aimins"), ppm=0.045+0.015+n("llm"), phone=0.01165*mins;
+const aiCost={unl:97+phone,grow:50+Math.max(0,mins-100)*ppm+phone,ppu:mins*ppm+phone};
+const ac=aiCost[$("aiplan").value]??aiCost.unl, vper=step-ac, vcl=Math.floor(n("vclients"));
+sign($("v-per"),vper);
+sign($("v-all"),vper*vcl);
+$("v-cost").textContent=money(ac);
+sign($("v-total"),profitFor(cost,clients,price,use)+vper*vcl);
+const names={unl:"Unlimited",grow:"Growth",ppu:"Pay per use"}, cmax=Math.max(1,...Object.values(aiCost)), cheap=Object.keys(aiCost).sort((a,b)=>aiCost[a]-aiCost[b])[0];
+$("v-cmp").innerHTML=Object.keys(aiCost).map(k=>`<div class="bar"><span>${names[k]}</span><div class="track"><div class="fill${k===cheap?"":" off"}" style="width:${Math.max(2,aiCost[k]/cmax*100)}%"></div></div><b>${money(aiCost[k])}${k===cheap?"<em>Cheapest</em>":""}</b></div>`).join("");
+}
+
+$("plan").addEventListener("change",()=>{const p=PLANS[$("plan").value];if(p){$("cost").value=p.cost;$("limit").value=p.limit===null?"":p.limit}draw()});
+for(const id of["cost","limit"])$(id).addEventListener("input",()=>{const p=PLANS[$("plan").value];if(p&&(n("cost")!==p.cost||limitVal()!==p.limit))$("plan").value="custom"});
+$("fee").addEventListener("input",()=>{$("price").value=$("fee").value});
+$("price").addEventListener("input",()=>{$("fee").value=$("price").value});
+document.addEventListener("input",draw);
+document.addEventListener("change",draw);
+draw();
+}
+</script>
+</body>
+</html>
